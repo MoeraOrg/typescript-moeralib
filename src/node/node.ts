@@ -1087,20 +1087,31 @@ export class MoeraNode extends Caller {
     }
 
     /**
-     * Delete all stories from the feed with optional filtering.
+     * Delete all stories from the feed with optional filtering. Postings are retained for periodic cleanup, which
+     * deletes postings without remaining references. Removing a posting's last reference requires the same permissions
+     * as deleting that posting directly, in addition to the ``update-feeds`` admin scope. These permissions are also
+     * checked when ``postingid`` or both ``receiver`` and ``receiverid`` identify an already unreferenced posting. If
+     * these permissions are missing, the entire operation fails and no stories are deleted.
      *
      * @param {string} feedName - name of the feed
      * @param {API.StoryType | null} type - delete only the stories of the given type
      * @param {string | null} receiver - delete only the stories about postings located at the given node
+     * @param {string | null} receiverid - delete only the stories about the posting with the given ID at the receiver
+     * node
+     * @param {string | null} postingid - delete only the stories about the posting with the given local ID
      * @param {boolean | null} recommended - delete only the stories about recommended postings
+     * @param {boolean | null} unrestricted - allow deletion without ``receiver``, ``receiverid``, or ``postingid``
+     * when ``type`` is absent or ``posting-added`` and ``recommended`` is absent or false; defaults to false; this
+     * parameter is designed to prevent unintended catastrophic deletions
      * @return {Promise<API.Result>}
      */
     async deleteFeedStories(
         feedName: string, type: API.StoryType | null = null, receiver: string | null = null,
-        recommended: boolean | null = null
+        receiverid: string | null = null, postingid: string | null = null, recommended: boolean | null = null,
+        unrestricted: boolean | null = null
     ): Promise<API.Result> {
         const location = ut`/feeds/${feedName}/stories`;
-        const params = {type, receiver, recommended};
+        const params = {type, receiver, receiverid, postingid, recommended, unrestricted};
         return await this.call("deleteFeedStories", location, {
             method: "DELETE", params, schema: "Result"
         }) as API.Result;
@@ -2763,6 +2774,36 @@ export class MoeraNode extends Caller {
     }
 
     /**
+     * Delete all stories stored on the node, including stories without a feed, with optional filtering. Postings are
+     * retained for periodic cleanup, which deletes postings without remaining references. Removing a posting's last
+     * reference requires the same permissions as deleting that posting directly, in addition to the ``update-feeds``
+     * admin scope. These permissions are also checked when ``postingid`` or both ``receiver`` and ``receiverid``
+     * identify an already unreferenced posting. If these permissions are missing, the entire operation fails and no
+     * stories are deleted.
+     *
+     * @param {API.StoryType | null} type - delete only the stories of the given type
+     * @param {string | null} receiver - delete only the stories about postings located at the given node
+     * @param {string | null} receiverid - delete only the stories about the posting with the given ID at the receiver
+     * node
+     * @param {string | null} postingid - delete only the stories about the posting with the given local ID
+     * @param {boolean | null} recommended - delete only the stories about recommended postings
+     * @param {boolean | null} unrestricted - allow deletion without ``receiver``, ``receiverid``, or ``postingid``
+     * when ``type`` is absent or ``posting-added`` and ``recommended`` is absent or false; defaults to false; this
+     * parameter is designed to prevent unintended catastrophic deletions
+     * @return {Promise<API.Result>}
+     */
+    async deleteStories(
+        type: API.StoryType | null = null, receiver: string | null = null, receiverid: string | null = null,
+        postingid: string | null = null, recommended: boolean | null = null, unrestricted: boolean | null = null
+    ): Promise<API.Result> {
+        const location = ut`/stories`;
+        const params = {type, receiver, receiverid, postingid, recommended, unrestricted};
+        return await this.call("deleteStories", location, {
+            method: "DELETE", params, schema: "Result"
+        }) as API.Result;
+    }
+
+    /**
      * Get an individual story.
      *
      * @param {string} id - ID of the story
@@ -2790,7 +2831,10 @@ export class MoeraNode extends Caller {
     }
 
     /**
-     * Delete the story.
+     * Delete the story. The posting is retained for periodic cleanup, which deletes postings without remaining
+     * references. Removing a posting's last reference requires the same permissions as deleting that posting directly,
+     * in addition to the ``update-feeds`` admin scope. If these permissions are missing, the operation fails and the
+     * story is not deleted.
      *
      * @param {string} id - ID of the story
      * @return {Promise<API.Result>}

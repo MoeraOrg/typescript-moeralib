@@ -142,8 +142,14 @@ function decodeBodies(name: string, data: Structure | Structure[]): Structure | 
     if (data.comments != null) {
         decoded.comments = data.comments.map((item: Structure) => decodeBodies(name, item));
     }
+    if (data.entries != null) {
+        decoded.entries = data.entries.map((item: Structure) => decodeBodies(name, item));
+    }
     if (data.mediaCaptions != null) {
         decoded.mediaCaptions = data.mediaCaptions.map((item: Structure) => decodeBodies(name, item));
+    }
+    if (data.linkedPostings != null) {
+        decoded.linkedPostings = data.linkedPostings.map((item: Structure) => decodeBodies(name, item));
     }
     if (data.comment != null) {
         decoded.comment = decodeBodies(name, data.comment);

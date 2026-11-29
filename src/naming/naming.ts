@@ -13,6 +13,14 @@ export const MAIN_NAMING_SERVER = "https://naming.moera.org/moera-naming";
  */
 export const DEV_NAMING_SERVER = "https://naming-dev.moera.org/moera-naming";
 /**
+ * Maximum length of the base node name in UTF-16 code units.
+ */
+export const NAME_MAX_LENGTH = 127;
+/**
+ * Maximum length of a node name including its generation suffix in UTF-16 code units.
+ */
+export const NAME_WITH_GENERATION_MAX_LENGTH = 135;
+/**
  * Node name used to represent anonymous content author.
  */
 export const ANONYMOUS_NODE_NAME = "unk_0";
@@ -316,6 +324,15 @@ export class MoeraNaming {
         return await this.rpcClient.request("getAllNewer", {at, page, size}, ["getAllNewer", "RegisteredNameInfoArray"]);
     }
 
+}
+
+/**
+ * Checks the lengths of the base name and the full name in UTF-16 code units.
+ */
+export function isNodeNameLengthValid(nodeName: string): boolean {
+    const separator = nodeName.indexOf("_");
+    const nameLength = separator >= 0 ? separator : nodeName.length;
+    return nameLength <= NAME_MAX_LENGTH && nodeName.length <= NAME_WITH_GENERATION_MAX_LENGTH;
 }
 
 /**

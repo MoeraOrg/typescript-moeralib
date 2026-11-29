@@ -87,7 +87,7 @@ export type SheriffOrderCategory = "visibility";
 export type SheriffOrderReason = "unlawful" | "defamatory" | "threat" | "spam" | "scam" | "malware" | "copyright"
     | "impersonating" | "privacy" | "other";
 
-export type SharingType = "republish";
+export type SharingType = "refer" | "republish";
 
 export type SourceFormat = "plain-text" | "html" | "markdown" | "html/visual" | "application";
 
@@ -98,12 +98,13 @@ export type StoryType = "asked-to-friend" | "asked-to-subscribe" | "blocked-user
     | "comment-update-task-failed" | "defrosting" | "friend-added" | "friend-deleted" | "friend-group-deleted"
     | "mention-comment" | "mention-posting" | "posting-added" | "posting-media-reaction-added-negative"
     | "posting-media-reaction-added-positive" | "posting-media-reaction-failed" | "posting-post-task-failed"
-    | "posting-reaction-task-failed" | "posting-shared" | "posting-subscribe-task-failed" | "posting-update-task-failed"
-    | "posting-updated" | "premoderated-comment-accepted" | "premoderated-comment-rejected" | "reaction-added-negative"
-    | "reaction-added-positive" | "reminder-avatar" | "reminder-email" | "reminder-full-name" | "reminder-sheriff-allow"
-    | "remote-comment-added" | "reply-comment" | "search-report" | "sheriff-complaint-added"
-    | "sheriff-complaint-decided" | "sheriff-marked" | "sheriff-unmarked" | "subscriber-added" | "subscriber-deleted"
-    | "unblocked-user" | "unblocked-user-in-posting" | "video-comment-published" | "video-posting-published";
+    | "posting-reaction-task-failed" | "posting-referred" | "posting-shared" | "posting-subscribe-task-failed"
+    | "posting-update-task-failed" | "posting-updated" | "premoderated-comment-accepted"
+    | "premoderated-comment-rejected" | "reaction-added-negative" | "reaction-added-positive" | "reminder-avatar"
+    | "reminder-email" | "reminder-full-name" | "reminder-sheriff-allow" | "remote-comment-added" | "reply-comment"
+    | "search-report" | "sheriff-complaint-added" | "sheriff-complaint-decided" | "sheriff-marked" | "sheriff-unmarked"
+    | "subscriber-added" | "subscriber-deleted" | "unblocked-user" | "unblocked-user-in-posting"
+    | "video-comment-published" | "video-posting-published";
 
 export type SubscriptionReason = "user" | "mention" | "comment" | "auto";
 
@@ -388,6 +389,10 @@ export interface SearchEntryOperations {
 }
 
 export interface StoryOperations {
+    /**
+     * view the story (<code>unset</code> derives visibility from the linked entry)
+     */
+    view?: PrincipalValue | null;
     /**
      * update the story
      */
@@ -1307,6 +1312,28 @@ export interface LinkPreview {
      * timestamp of the page publication time
      */
     publishedAt?: number | null;
+    /**
+     * node name of the posting's owner; used only when ``url`` points to a Moera posting
+     */
+    ownerName?: string | null;
+    /**
+     * full name of the posting's owner; used only when ``url`` points to a Moera posting
+     */
+    ownerFullName?: string | null;
+    /**
+     * source URI of the posting's owner identity; used only when ``url`` points to a Moera posting
+     */
+    ownerSourceUri?: string | null;
+    /**
+     * gender of the posting's owner; used only when ``url`` points to a Moera posting
+     */
+    ownerGender?: string | null;
+    /**
+     * avatar of the posting's owner; used only when ``url`` points to a Moera posting. ``directPath`` and
+     * ``directPathExpiresAt`` must not be used, since they are volatile and ``LinkPreview`` is part of ``Body``, which
+     * is signed with the owner's key
+     */
+    ownerAvatar?: AvatarImage | null;
 }
 
 export interface MediaDownloadAttributes {
@@ -2148,6 +2175,18 @@ export interface RecommendedPostingInfo {
      * number of comments added to the posting in the previous 24 hours
      */
     lastDayComments: number;
+    /**
+     * number of publications outside the source node plus references from postings it does not own
+     */
+    totalSharings: number;
+    /**
+     * number of such publications and references added in the previous 24 hours
+     */
+    lastDaySharings: number;
+    /**
+     * adjustment in seconds added to the posting's creation time for recommendation ranking
+     */
+    benefit?: number | null;
 }
 
 export interface RegisteredNameSecret {
@@ -3525,7 +3564,7 @@ export interface SheriffOrdersSliceInfo {
 
 export interface StoryAttributes {
     /**
-     * name of the feed
+     * name of the feed; cannot be changed when updating an existing story
      */
     feedName?: string | null;
     /**
@@ -3553,6 +3592,10 @@ export interface StoryAttributes {
      * from other social networks
      */
     externalSourceUri?: string[] | null;
+    /**
+     * the operations and the corresponding principals; omitted principals remain unchanged
+     */
+    operations?: StoryOperations | null;
 }
 
 export interface StorySummaryBlocked {
@@ -4537,6 +4580,12 @@ export interface PostingInfoBase<B> {
      */
     media?: MediaAttachment[] | null;
     /**
+     * postings referenced by this posting that are available locally and visible to the client, including nested
+     * linked postings; a posting already present in the current ancestor chain is omitted to prevent cycles; absent
+     * for postings attached to media
+     */
+    linkedPostings?: PostingInfoBase<B>[] | null;
+    /**
      * heading of the posting
      */
     heading: string;
@@ -4968,10 +5017,6 @@ export interface RemotePostingRepublishAttributes {
      */
     remoteFeedName: string;
     /**
-     * visibility of the new posting, overriding the default
-     */
-    postingView?: PrincipalValue | null;
-    /**
      * list of publications in feeds to be made after downloading the posting
      */
     publications: StoryAttributes[];
@@ -5010,6 +5055,10 @@ export interface SearchEntryInfoBase<B> {
      * preview of the entry's body, a string representation of a JSON structure
      */
     bodyPreview: B;
+    /**
+     * full body of the entry, a string representation of a JSON structure, if available
+     */
+    body?: B | null;
     /**
      * format of the entry's body, may have any value meaningful for the client
      */
@@ -5130,6 +5179,14 @@ export interface SettingTypeModifiers {
      */
     multiline?: boolean | null;
     /**
+     * (``string``) ``true``, if the value is a node name or a list of node names
+     */
+    nodeName?: boolean | null;
+    /**
+     * (``string``) a non-empty separator indicates that the value is a list delimited by this string
+     */
+    separator?: string | null;
+    /**
      * (``Duration``) ``true``, if value ``never`` is allowed
      */
     never?: boolean | null;
@@ -5192,6 +5249,10 @@ export interface StorySummaryData {
      * nodes that shared the posting, newest first
      */
     sharings?: StorySummaryNode[] | null;
+    /**
+     * postings referring to the posting, newest first
+     */
+    references?: StorySummaryEntry[] | null;
     /**
      * total number of sharings in the instant group
      */
@@ -5968,7 +6029,8 @@ export interface StoryInfoBase<B> {
      */
     summaryData?: StorySummaryData | null;
     /**
-     * the posting this story is about
+     * the posting this story is about; omitted when the story has an explicit viewing principal and the client may
+     * view the story but may not view the posting
      */
     posting?: PostingInfoBase<B> | null;
     /**
@@ -5984,7 +6046,8 @@ export interface StoryInfoBase<B> {
      */
     commentId?: string | null;
     /**
-     * name of the node this story is about
+     * name of the node this story is about; for a ``posting-added`` story about a non-original posting, the posting's
+     * receiver node, including when the posting itself cannot be viewed
      */
     remoteNodeName?: string | null;
     /**
@@ -5996,12 +6059,13 @@ export interface StoryInfoBase<B> {
      */
     remoteSourceUri?: string | null;
     /**
-     * moment of the story containing the shared posting on the remote node; set only for ``posting-shared`` stories
-     * associated with a sharing
+     * moment of the story containing the shared posting on the remote node; set only for ``posting-shared`` and
+     * ``posting-referred`` stories associated with a sharing
      */
     remoteStoryMoment?: number | null;
     /**
-     * ID of the posting at remote node this story is about
+     * ID of the posting at remote node this story is about; for a ``posting-added`` story about a non-original
+     * posting, the receiver posting ID, including when the posting itself cannot be viewed
      */
     remotePostingId?: string | null;
     /**
