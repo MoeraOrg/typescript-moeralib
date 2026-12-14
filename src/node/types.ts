@@ -2160,6 +2160,10 @@ export interface RecommendedPostingInfo {
      */
     heading: string;
     /**
+     * ISO 639-1 language code of the posting, if known
+     */
+    language?: string | null;
+    /**
      * total number of positive reactions to the posting
      */
     totalPositiveReactions: number;

@@ -2055,13 +2055,16 @@ export class MoeraNode extends Caller {
      * for every feed are tracked separately
      * @param {string | null} sheriff - filter out entries prohibited by the given sheriff
      * @param {number | null} limit - maximum number of recommendations returned
+     * @param {string | null} languages - comma-separated list of ISO 639-1 language codes, for example ``ru,en``. If
+     * the list is non-empty, return only postings in these languages and postings whose language is unknown.
      * @return {Promise<API.RecommendedPostingInfo[]>}
      */
     async getRecommendedPostings(
-        feed: string | null = null, sheriff: string | null = null, limit: number | null = null
+        feed: string | null = null, sheriff: string | null = null, limit: number | null = null,
+        languages: string | null = null
     ): Promise<API.RecommendedPostingInfo[]> {
         const location = ut`/recommendations/postings`;
-        const params = {feed, sheriff, limit};
+        const params = {feed, sheriff, limit, languages};
         return await this.call("getRecommendedPostings", location, {
             method: "GET", params, schema: "RecommendedPostingInfoArray"
         }) as API.RecommendedPostingInfo[];
@@ -2075,13 +2078,15 @@ export class MoeraNode extends Caller {
      *
      * @param {string | null} sheriff - filter out entries prohibited by the given sheriff
      * @param {number | null} limit - maximum number of recommendations returned
+     * @param {string | null} languages - comma-separated list of ISO 639-1 language codes, for example ``ru,en``. If
+     * the list is non-empty, return only postings in these languages and postings whose language is unknown.
      * @return {Promise<API.RecommendedPostingInfo[]>}
      */
     async getRecommendedPostingsForReading(
-        sheriff: string | null = null, limit: number | null = null
+        sheriff: string | null = null, limit: number | null = null, languages: string | null = null
     ): Promise<API.RecommendedPostingInfo[]> {
         const location = ut`/recommendations/postings/reading`;
-        const params = {sheriff, limit};
+        const params = {sheriff, limit, languages};
         return await this.call("getRecommendedPostingsForReading", location, {
             method: "GET", params, schema: "RecommendedPostingInfoArray"
         }) as API.RecommendedPostingInfo[];
@@ -2095,13 +2100,15 @@ export class MoeraNode extends Caller {
      *
      * @param {string | null} sheriff - filter out entries prohibited by the given sheriff
      * @param {number | null} limit - maximum number of recommendations returned
+     * @param {string | null} languages - comma-separated list of ISO 639-1 language codes, for example ``ru,en``. If
+     * the list is non-empty, return only postings in these languages and postings whose language is unknown.
      * @return {Promise<API.RecommendedPostingInfo[]>}
      */
     async getRecommendedPostingsForCommenting(
-        sheriff: string | null = null, limit: number | null = null
+        sheriff: string | null = null, limit: number | null = null, languages: string | null = null
     ): Promise<API.RecommendedPostingInfo[]> {
         const location = ut`/recommendations/postings/commenting`;
-        const params = {sheriff, limit};
+        const params = {sheriff, limit, languages};
         return await this.call("getRecommendedPostingsForCommenting", location, {
             method: "GET", params, schema: "RecommendedPostingInfoArray"
         }) as API.RecommendedPostingInfo[];
