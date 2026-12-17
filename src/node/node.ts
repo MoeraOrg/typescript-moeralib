@@ -1026,6 +1026,20 @@ export class MoeraNode extends Caller {
     }
 
     /**
+     * Populate News and Explore feeds with recommendations in the given languages. Ignore unsupported languages and
+     * use English by default.
+     *
+     * @param {API.FeedPopulation} population
+     * @return {Promise<API.Result>}
+     */
+    async populateFeeds(population: API.FeedPopulation): Promise<API.Result> {
+        const location = "/feeds/populate";
+        return await this.call("populateFeeds", location, {
+            method: "POST", body: population, schema: "Result"
+        }) as API.Result;
+    }
+
+    /**
      * Get general information about the feed.
      *
      * @param {string} feedName - name of the feed

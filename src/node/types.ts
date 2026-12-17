@@ -1048,6 +1048,13 @@ export interface EmailHint {
     emailHint: string;
 }
 
+export interface FeedPopulation {
+    /**
+     * ISO 639-1 language codes for recommended posts
+     */
+    languages: string[];
+}
+
 export interface FeedReference {
     /**
      * name of the feed
