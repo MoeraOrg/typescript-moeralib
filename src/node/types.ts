@@ -1542,6 +1542,13 @@ export interface NodeNameInfo {
     operations?: NodeNameOperations | null;
 }
 
+export interface NodeStatusInRecommendations {
+    /**
+     * whether the client has excluded content from the node from recommendations
+     */
+    excluded: boolean;
+}
+
 export interface ParentMediaInfo {
     /**
      * name of the node containing the media the posting is linked to; if ``null``, the media is located on the same

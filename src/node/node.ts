@@ -2186,6 +2186,19 @@ export class MoeraNode extends Caller {
     }
 
     /**
+     * Check whether the client has excluded content from the given node from recommendations.
+     *
+     * @param {string} remoteNodeName - name of the remote node
+     * @return {Promise<API.NodeStatusInRecommendations>}
+     */
+    async getNodeStatusInRecommendations(remoteNodeName: string): Promise<API.NodeStatusInRecommendations> {
+        const location = ut`/recommendations/nodes/excluded/${remoteNodeName}`;
+        return await this.call("getNodeStatusInRecommendations", location, {
+            method: "GET", schema: "NodeStatusInRecommendations"
+        }) as API.NodeStatusInRecommendations;
+    }
+
+    /**
      * Ask the recommendation service to exclude all content from the given node from future recommendations.
      *
      * @param {string} remoteNodeName - name of the remote node
