@@ -5,12 +5,12 @@ const PUT_CALL_FINGERPRINT0_SCHEMA: FingerprintSchema = [
     ["version", "number"],
     ["name", "string"],
     ["generation", "number"],
-    ["updating_key", "bytes"],
-    ["node_uri", "string"],
-    ["signing_key", "bytes"],
-    ["valid_from", "number"],
-    ["previous_digest", "bytes"],
-]
+    ["updatingKey", "bytes"],
+    ["nodeUri", "string"],
+    ["signingKey", "bytes"],
+    ["validFrom", "number"],
+    ["previousDigest", "bytes"],
+];
 
 export function createPutCallFingerprint0(
     name: string, generation: number, updatingKey: Buffer, nodeUri: string, signingKey: Buffer, validFrom: number,

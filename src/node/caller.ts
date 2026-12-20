@@ -1,5 +1,5 @@
 import cloneDeep from 'lodash.clonedeep';
-import {Agent, Dispatcher} from "undici";
+import {Agent, Dispatcher, Dispatcher1Wrapper} from "undici";
 
 import { Body, BodyFormat, Result, SourceFormat } from "./types";
 import { validateSchema } from "./validate";
@@ -7,7 +7,8 @@ import { urlWithParameters } from "../util";
 import { formatSchemaErrors } from "../schema";
 
 const {version: packageVersion}: {version: string} = require("../../package.json");
-const insecureDispatcher = new Agent({connect: {rejectUnauthorized: false}});
+// Node.js 24's built-in fetch uses the legacy dispatcher handler API.
+const insecureDispatcher = new Dispatcher1Wrapper(new Agent({connect: {rejectUnauthorized: false}}));
 
 /**
  * Generic node error.

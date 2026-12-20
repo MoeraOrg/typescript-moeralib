@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { promisify } from 'util';
 import * as bip39 from '@scure/bip39';
-import { wordlist } from '@scure/bip39/wordlists/english';
+import { wordlist } from '@scure/bip39/wordlists/english.js';
 
 import { Fingerprint, FingerprintSchema, FingerprintWriter } from "./fingerprint";
 
@@ -41,18 +41,7 @@ export async function mnemonicToPrivateKey(mnemonic: string): Promise<crypto.Key
         seedValue = (seedValue << BigInt(8)) + BigInt(seed[i]);
     }
     const dValue = (seedValue % CURVE_FIELD).toString(16).padStart(64, "0");
-    const d = Buffer.alloc(32);
-    for (let i = 0; i < 32; i++) {
-        d.writeUint8(parseInt(dValue.substring(i * 2, 2), 16), i);
-    }
-    return crypto.createPrivateKey({
-        format: "jwk",
-        key: {
-            kty: "EC",
-            d: d.toString("base64url"),
-            crv: "secp256k1"
-        }
-    });
+    return rawToPrivateKey(Buffer.from(dValue, "hex"));
 }
 
 /**
@@ -107,15 +96,17 @@ export function rawPrivateKey(privateKey: crypto.KeyObject): Buffer {
  * @return {crypto.KeyObject} the private key
  */
 export function rawToPrivateKey(rawPrivateKey: Buffer): crypto.KeyObject {
-    const d = rawPrivateKey.toString("base64url");
+    const ecdh = crypto.createECDH("secp256k1");
+    ecdh.setPrivateKey(rawPrivateKey);
+    // The uncompressed public key is 0x04 followed by the 32-byte x and y coordinates.
+    const publicKey = ecdh.getPublicKey();
     return crypto.createPrivateKey({
         format: "jwk",
         key: {
             kty: "EC",
-            // x and y here are placeholders
-            x: 'xJrw0U2Qb1xyoxpfwCYVwCZakhd-LbjeBvLLNGAPTEU',
-            y: 'INp-PvmYleX19zhuXbwfnIcZO9a8RSuK7r-_4jneDGM',
-            d,
+            x: publicKey.toString("base64url", 1, 33),
+            y: publicKey.toString("base64url", 33),
+            d: rawPrivateKey.toString("base64url"),
             crv: "secp256k1"
         }
     });
