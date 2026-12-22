@@ -389,16 +389,21 @@ export class MoeraNode extends Caller {
     /**
      * Create a comment from the given text and add it to the given posting. The comment owner must authenticate in
      * some way. If the comment is not signed, it will be kept for a limited period of time and then erased. If
-     * authenticated as admin, the node signs the comment.
+     * authenticated as admin, the node signs the comment. With an optional ``Idempotency-Key`` header, a repeat by the
+     * same author in this collection returns the current resource (HTTP 200) without applying the new body.
      *
      * @param {string} postingId - ID of the posting
      * @param {API.CommentText} comment
+     * @param {string | null} idempotencyKey - key to reuse when retrying this submission
      * @return {Promise<API.CommentCreated>}
      */
-    async createComment(postingId: string, comment: API.CommentText): Promise<API.CommentCreated> {
+    async createComment(
+        postingId: string, comment: API.CommentText, idempotencyKey: string | null = null
+    ): Promise<API.CommentCreated> {
         const location = ut`/postings/${postingId}/comments`;
         return await this.call("createComment", location, {
-            method: "POST", body: comment, schema: "CommentCreated", bodies: true, srcBodies: true
+            method: "POST", body: comment, idempotencyKey, schema: "CommentCreated", bodies: true,
+        srcBodies: true
         }) as API.CommentCreated;
     }
 
@@ -1662,15 +1667,17 @@ export class MoeraNode extends Caller {
      * Create a new posting from the text given and publish it in the given feeds (if any). The heading and the preview
      * of the posting are created automatically, if needed. The posting owner must authenticate in some way. If the
      * posting is not signed, it will be kept for a limited period of time and then erased. If authenticated as admin,
-     * the node signs the posting.
+     * the node signs the posting. With an optional ``Idempotency-Key`` header, a repeat by the same author in this
+     * collection returns the current resource (HTTP 200) without applying the new body.
      *
      * @param {API.PostingText} posting
+     * @param {string | null} idempotencyKey - key to reuse when retrying this submission
      * @return {Promise<API.PostingInfo>}
      */
-    async createPosting(posting: API.PostingText): Promise<API.PostingInfo> {
+    async createPosting(posting: API.PostingText, idempotencyKey: string | null = null): Promise<API.PostingInfo> {
         const location = "/postings";
         return await this.call("createPosting", location, {
-            method: "POST", body: posting, schema: "PostingInfo", bodies: true, srcBodies: true
+            method: "POST", body: posting, idempotencyKey, schema: "PostingInfo", bodies: true, srcBodies: true
         }) as API.PostingInfo;
     }
 
@@ -2239,19 +2246,22 @@ export class MoeraNode extends Caller {
     }
 
     /**
-     * Add a comment to the posting on the remote node and register it in the registry at the local node.
+     * Add a comment to the posting on the remote node and register it in the registry at the local node. An optional
+     * ``Idempotency-Key`` header deduplicates pending requests for this destination. The job forwards the same key to
+     * the remote node on every create attempt.
      *
      * @param {string} remoteNodeName - name of the remote node
      * @param {string} postingId - ID of the posting on the remote node
      * @param {API.CommentSourceText} comment
+     * @param {string | null} idempotencyKey - key to reuse when retrying this submission
      * @return {Promise<API.Result>}
      */
     async createRemoteComment(
-        remoteNodeName: string, postingId: string, comment: API.CommentSourceText
+        remoteNodeName: string, postingId: string, comment: API.CommentSourceText, idempotencyKey: string | null = null
     ): Promise<API.Result> {
         const location = ut`/nodes/${remoteNodeName}/postings/${postingId}/comments`;
         return await this.call("createRemoteComment", location, {
-            method: "POST", body: comment, schema: "Result", srcBodies: true
+            method: "POST", body: comment, idempotencyKey, schema: "Result", srcBodies: true
         }) as API.Result;
     }
 
@@ -2376,16 +2386,21 @@ export class MoeraNode extends Caller {
     }
 
     /**
-     * Add a posting to the remote node and register it in the registry at the local node.
+     * Add a posting to the remote node and register it in the registry at the local node. An optional
+     * ``Idempotency-Key`` header deduplicates pending requests for this destination. The job forwards the same key to
+     * the remote node on every create attempt.
      *
      * @param {string} remoteNodeName - name of the remote node
      * @param {API.PostingSourceText} posting
+     * @param {string | null} idempotencyKey - key to reuse when retrying this submission
      * @return {Promise<API.Result>}
      */
-    async createRemotePosting(remoteNodeName: string, posting: API.PostingSourceText): Promise<API.Result> {
+    async createRemotePosting(
+        remoteNodeName: string, posting: API.PostingSourceText, idempotencyKey: string | null = null
+    ): Promise<API.Result> {
         const location = ut`/nodes/${remoteNodeName}/postings`;
         return await this.call("createRemotePosting", location, {
-            method: "POST", body: posting, schema: "Result", srcBodies: true
+            method: "POST", body: posting, idempotencyKey, schema: "Result", srcBodies: true
         }) as API.Result;
     }
 

@@ -261,6 +261,10 @@ interface CallOptions {
      * `true` to encode `Body` structures in the request, `false` (default) otherwise
      */
     srcBodies?: boolean;
+    /**
+     * Key to send in the Idempotency-Key header for this request
+     */
+    idempotencyKey?: string | null;
 }
 
 type FetchOptions = RequestInit & {dispatcher?: Dispatcher};
@@ -393,6 +397,7 @@ export class Caller {
      * @param {string} schema - JSON schema to validate the response
      * @param {boolean} bodies - `true` to decode `Body` structures in the response, `false` (default) otherwise
      * @param {boolean} srcBodies - `true` to encode `Body` structures in the request, `false` (default) otherwise
+     * @param {string | null} idempotencyKey - key to send in the Idempotency-Key header
      * @return {Promise<any>}
      */
     async call(
@@ -406,7 +411,8 @@ export class Caller {
             auth = true,
             schema,
             bodies = false,
-            srcBodies = false
+            srcBodies = false,
+            idempotencyKey = null
         }: CallOptions
     ): Promise<any> {
         let bodyEncoded: string | Buffer | null;
@@ -423,6 +429,9 @@ export class Caller {
             "Accept": "application/json",
             "Content-Type": contentType ?? "application/json",
             "User-Agent": this._userAgent || `moeralib/${packageVersion}`
+        }
+        if (idempotencyKey != null) {
+            headers["Idempotency-Key"] = idempotencyKey;
         }
         let bearer: string | null = null;
         if (auth) {

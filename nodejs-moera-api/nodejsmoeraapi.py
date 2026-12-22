@@ -555,6 +555,10 @@ def generate_calls(api: Any, structs: dict[str, Structure], afile: TextIO) -> No
                         params.append(f'{name}: {js_type}')
                         param_docs += [(name, request['in'].get('description', ''), js_type)]
             params += tail_params
+            if request.get('idempotency-key'):
+                params.append('idempotencyKey: string | null = null')
+                param_docs.append(('idempotencyKey', 'key to reuse when retrying this submission', 'string | null'))
+                body += ', idempotencyKey'
 
             method = request['type']
             location: str = request['url']
