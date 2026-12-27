@@ -2436,6 +2436,21 @@ export class MoeraNode extends Caller {
     }
 
     /**
+     * Get the local cached copy of a remote posting without contacting the remote node. The returned posting ID
+     * identifies the local copy.
+     *
+     * @param {string} remoteNodeName - name of the remote node
+     * @param {string} id - ID of the posting on the remote node
+     * @return {Promise<API.PostingInfo>}
+     */
+    async getCachedRemotePosting(remoteNodeName: string, id: string): Promise<API.PostingInfo> {
+        const location = ut`/nodes/${remoteNodeName}/postings/${id}/cached`;
+        return await this.call("getCachedRemotePosting", location, {
+            method: "GET", schema: "PostingInfo", bodies: true
+        }) as API.PostingInfo;
+    }
+
+    /**
      * Download the posting from the remote node and publish it in the specified feeds.
      *
      * @param {string} remoteNodeName - name of the remote node
