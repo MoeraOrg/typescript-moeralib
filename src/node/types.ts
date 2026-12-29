@@ -2144,6 +2144,21 @@ export interface ReactionOverride {
     majorOperations?: ReactionOperations | null;
 }
 
+export interface ReadLaterInfo {
+    /**
+     * ID of the original story in ``read-later``, omitted if it has been deleted
+     */
+    storyId?: string | null;
+    /**
+     * current moment of the original story in ``read-later``, omitted if it has been deleted
+     */
+    moment?: number | null;
+    /**
+     * publication timestamp of the original story in ``read-later``
+     */
+    savedAt: number;
+}
+
 export interface RecommendedPostingInfo {
     /**
      * name of the node
@@ -3614,6 +3629,14 @@ export interface StoryAttributes {
      * the operations and the corresponding principals; omitted principals remain unchanged
      */
     operations?: StoryOperations | null;
+}
+
+export interface StoryReadLaterSettings {
+    /**
+     * whether the story is eligible for regular reminders in ``news`` according to the node's reminder schedule.
+     * Enabled by default for stories in ``read-later``
+     */
+    enableReminders: boolean;
 }
 
 export interface StorySummaryBlocked {
@@ -6022,6 +6045,10 @@ export interface StoryInfoBase<B> {
      * flag is set to ``true`` if the action is done already, and ``false`` otherwise
      */
     satisfied?: boolean | null;
+    /**
+     * present only on reminders in ``news`` for stories saved to ``read-later``
+     */
+    readLater?: ReadLaterInfo | null;
     /**
      * name of the node related to the summary of the story
      */

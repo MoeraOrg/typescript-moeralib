@@ -2911,6 +2911,36 @@ export class MoeraNode extends Caller {
     }
 
     /**
+     * Get the reminder preference for a story. For stories outside the ``read-later`` feed, ``enableReminders`` is
+     * always ``false``.
+     *
+     * @param {string} id - ID of the story
+     * @return {Promise<API.StoryReadLaterSettings>}
+     */
+    async getStoryReadLaterSettings(id: string): Promise<API.StoryReadLaterSettings> {
+        const location = ut`/stories/${id}/read-later`;
+        return await this.call("getStoryReadLaterSettings", location, {
+            method: "GET", schema: "StoryReadLaterSettings"
+        }) as API.StoryReadLaterSettings;
+    }
+
+    /**
+     * Update the reminder preference for a story in the ``read-later`` feed. For stories in other feeds, the request
+     * succeeds without making changes. Disabling regular reminders does not suppress the final reminder before
+     * automatic removal.
+     *
+     * @param {string} id - ID of the story
+     * @param {API.StoryReadLaterSettings} settings
+     * @return {Promise<API.Result>}
+     */
+    async updateStoryReadLaterSettings(id: string, settings: API.StoryReadLaterSettings): Promise<API.Result> {
+        const location = ut`/stories/${id}/read-later`;
+        return await this.call("updateStoryReadLaterSettings", location, {
+            method: "PUT", body: settings, schema: "Result"
+        }) as API.Result;
+    }
+
+    /**
      * Get the list of all subscribers, optionally filtered by some criteria.
      *
      * @param {string | null} remoteNodeName - filter by subscribed node name
