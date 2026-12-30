@@ -1074,6 +1074,10 @@ export interface FeedReference {
      */
     storyId: string;
     /**
+     * whether regular reminders are enabled for this story. Present only for stories in ``read-later``
+     */
+    enableReminders?: boolean | null;
+    /**
      * the supported operations and the corresponding principals for the story in the feed
      */
     operations?: StoryOperations | null;
@@ -6045,6 +6049,10 @@ export interface StoryInfoBase<B> {
      * flag is set to ``true`` if the action is done already, and ``false`` otherwise
      */
     satisfied?: boolean | null;
+    /**
+     * whether regular reminders are enabled for this story. Present only for stories in ``read-later``
+     */
+    enableReminders?: boolean | null;
     /**
      * present only on reminders in ``news`` for stories saved to ``read-later``
      */
