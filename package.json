@@ -34,7 +34,7 @@
   "devDependencies": {
     "@types/lodash.clonedeep": "^4.5.9",
     "@types/node": "^24.19.5",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "exports": {
     ".": {
